@@ -157,6 +157,22 @@ func resolvedOutputSchemas(t *testing.T, tools map[string]*mcp.Tool) map[string]
 	return out
 }
 
+// plainJSON returns `v` re-encoded through encoding/json into an `any`, so numbers are float64.
+// The client decodes structuredContent numbers as json.Number, which the jsonschema validator
+// checks as strings.
+func plainJSON(t *testing.T, v any) any {
+	t.Helper()
+	data, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("marshal structuredContent: %v", err)
+	}
+	var out any
+	if err := json.Unmarshal(data, &out); err != nil {
+		t.Fatalf("unmarshal structuredContent: %v", err)
+	}
+	return out
+}
+
 // TestTools_StructuredContentMatchesSchema calls every structured tool in the text and JSON
 // formats against the multi-plugin fixture and verifies that each successful result carries
 // structuredContent that validates against the tool's output schema, and that the JSON format's
@@ -210,7 +226,7 @@ func TestTools_StructuredContentMatchesSchema(t *testing.T) {
 				t.Errorf("%s (%s): missing structuredContent", c.name, format)
 				continue
 			}
-			if err := schemas[c.name].Validate(res.StructuredContent); err != nil {
+			if err := schemas[c.name].Validate(plainJSON(t, res.StructuredContent)); err != nil {
 				t.Errorf("%s (%s): structuredContent does not match the output schema: %v", c.name, format, err)
 			}
 			if format == "json" {
