@@ -43,7 +43,7 @@ GOOS=windows golangci-lint run ./... && GOOS=darwin golangci-lint run ./...   # 
 go build ./...
 go test -race ./...
 BUILD82_EXTRACTOR_BACKEND=treesitter go test -race ./...
-go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 go mod tidy -diff
 go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
 go run ./scripts/linkcheck
@@ -98,9 +98,9 @@ SHA-pinned actions and the Go modules weekly). Review them before each release:
 | Tool | Version | Where |
 | :--- | :--- | :--- |
 | golangci-lint | v2.15.0 | `GOLANGCI_LINT_VERSION` in `checks.yml` |
-| govulncheck | v1.9.0 | `GOVULNCHECK_VERSION` in `checks.yml` |
+| govulncheck | v1.10.0 | `GOVULNCHECK_VERSION` in `checks.yml` |
 | actionlint | v1.7.12 | `ACTIONLINT_VERSION` in `checks.yml` |
-| mcp-publisher | v1.8.4 (+ tarball SHA-256) | [`.github/actions/install-mcp-publisher`](.github/actions/install-mcp-publisher/action.yml) |
+| mcp-publisher | v1.8.16 (+ tarball SHA-256) | [`.github/actions/install-mcp-publisher`](.github/actions/install-mcp-publisher/action.yml) |
 | `@anthropic-ai/mcpb` | 2.1.2 | `MCPB_VERSION` in [`.github/actions/validate-release`](.github/actions/validate-release/action.yml) |
 | cosign | v3.1.4 | `cosign-release` in `release.yml` |
 

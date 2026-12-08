@@ -11,8 +11,8 @@ runs:
       env:
         # mcp-publisher release used to validate and publish server.json, and the SHA-256 of its
         # mcp-publisher_linux_amd64.tar.gz asset.
-        MCP_PUBLISHER_VERSION: v1.8.4
-        MCP_PUBLISHER_SHA256: 5dc2fd415369c73551259f31cd33e2aacc9e0d1021e7f08fef1492d93b781628
+        MCP_PUBLISHER_VERSION: v1.8.16
+        MCP_PUBLISHER_SHA256: 6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05
       run: |
         set -euo pipefail
         curl -fsSL -o "$RUNNER_TEMP/mcp-publisher.tar.gz" \

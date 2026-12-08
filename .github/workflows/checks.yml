@@ -21,7 +21,7 @@ env:
   # golangci-lint release the lint steps run.
   GOLANGCI_LINT_VERSION: v2.15.0
   # govulncheck release the vulnerability check runs.
-  GOVULNCHECK_VERSION: v1.9.0
+  GOVULNCHECK_VERSION: v1.10.0
   # actionlint release the workflow check runs.
   ACTIONLINT_VERSION: v1.7.12
   # Total statement coverage (go test -coverpkg=./...) may not drop below this percentage.

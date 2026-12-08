@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- gotreesitter 0.58.0 for the optional tree-sitter backend; its results are unchanged on the
+  real Moodle installations used for the parity tests.
+
 ## [1.3.1] - 2026-11-24
 
 ### Changed
