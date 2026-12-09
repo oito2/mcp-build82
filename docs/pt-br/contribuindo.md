@@ -105,7 +105,7 @@ semanalmente as actions fixadas por SHA e os módulos Go). Revise-as antes de ca
 | actionlint | v1.7.12 | `ACTIONLINT_VERSION` no `checks.yml` |
 | mcp-publisher | v1.8.16 (+ SHA-256 do tarball) | [`.github/actions/install-mcp-publisher`](../../.github/actions/install-mcp-publisher/action.yml) |
 | `@anthropic-ai/mcpb` | 2.1.2 | `MCPB_VERSION` em [`.github/actions/validate-release`](../../.github/actions/validate-release/action.yml) |
-| cosign | v3.1.4 | `cosign-release` no `release.yml` |
+| cosign | v3.1.6 | `cosign-release` no `release.yml` |
 
 ## Organização do projeto
 

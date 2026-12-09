@@ -128,7 +128,7 @@ jobs:
 
       - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
         with:
-          cosign-release: "v3.1.4" # pinned so an installer update cannot change the signing flags
+          cosign-release: "v3.1.6" # pinned so an installer update cannot change the signing flags
 
       # Signs checksums.txt, which covers every binary and the bundle, into a single Sigstore
       # bundle.

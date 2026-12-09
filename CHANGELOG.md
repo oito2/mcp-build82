@@ -14,6 +14,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - MCP Go SDK 1.9.0. Numbers in tool results keep their full precision, and protocol errors use
   the JSON-RPC error codes the MCP specification defines.
 - Building from source now requires Go 1.27 or newer.
+- Releases are signed with cosign v3.1.6.
 
 ## [1.3.1] - 2026-11-24
 
