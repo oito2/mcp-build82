@@ -1,11 +1,11 @@
 module github.com/oito2/mcp-build82
 
-go 1.26
+go 1.27
 
 require (
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/google/jsonschema-go v0.4.3
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	github.com/odvcencio/gotreesitter v0.58.0
 )
 

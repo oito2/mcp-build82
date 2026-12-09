@@ -20,7 +20,7 @@ nova dependência sem discussão prévia provavelmente será solicitado a remov�
 
 ## Configurando o ambiente
 
-Requisito: um toolchain Go compatível com a versão em [`go.mod`](../../go.mod) (Go 1.26+ — o
+Requisito: um toolchain Go compatível com a versão em [`go.mod`](../../go.mod) (Go 1.27+ — o
 projeto tem como alvo a última release estável; o `Server.Sessions()` do SDK MCP usa iteradores
 range-over-func, que exigem pelo menos Go 1.23).
 
@@ -52,7 +52,7 @@ go run ./scripts/linkcheck
 
 Todos precisam passar (a suíte de testes roda uma vez por backend de extração). O
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) os roda a cada push e pull request
-contra `main` (no patch mais recente do Go 1.26.x) e bloqueia o merge caso contrário. Os jobs
+contra `main` (no patch mais recente do Go 1.27.x) e bloqueia o merge caso contrário. Os jobs
 `test` e `quality` ficam no workflow reutilizável
 [`.github/workflows/checks.yml`](../../.github/workflows/checks.yml), que o workflow de release
 também chama no commit da tag, então uma release roda exatamente as verificações do CI (no GitHub

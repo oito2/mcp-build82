@@ -10,7 +10,7 @@
 
 [![CI](https://github.com/oito2/mcp-build82/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/mcp-build82/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/oito2/mcp-build82.svg)](https://pkg.go.dev/github.com/oito2/mcp-build82)
-[![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](../../go.mod)
+[![Go Version](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](../../go.mod)
 [![Release](https://img.shields.io/github/v/release/oito2/mcp-build82?sort=semver)](https://github.com/oito2/mcp-build82/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](../../LICENSE)
 [![Código: assistido por IA](https://img.shields.io/badge/Code-AI--Assisted-blueviolet)](#uso-de-ia-no-projeto)
@@ -68,7 +68,7 @@ as convenções existentes e manter os docs sincronizados enquanto você trabalh
   também um arquivo `.build82/tags` para navegação no editor.
 - Opcional: `phpcs` com o padrão de código do Moodle (`composer global require moodlehq/moodle-cs`),
   para a tool `check_coding_style`.
-- Só para compilar a partir do código-fonte: Go 1.26+.
+- Só para compilar a partir do código-fonte: Go 1.27+.
 
 **Baixe um binário de release** (sem precisar de toolchain Go). Toda release inclui um
 `checksums.txt` — verifique antes de confiar num binário baixado. Guia completo, passo a passo,
@@ -154,7 +154,7 @@ primeira execução ("O Windows protegeu o computador") — se o aviso ainda apa
 
 </details>
 
-**Ou compile a partir do código-fonte** (exige Go 1.26+):
+**Ou compile a partir do código-fonte** (exige Go 1.27+):
 
 ```bash
 go install github.com/oito2/mcp-build82/cmd/build82@latest

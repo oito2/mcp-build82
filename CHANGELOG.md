@@ -11,6 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - gotreesitter 0.58.0 for the optional tree-sitter backend; its results are unchanged on the
   real Moodle installations used for the parity tests.
+- MCP Go SDK 1.9.0. Numbers in tool results keep their full precision, and protocol errors use
+  the JSON-RPC error codes the MCP specification defines.
+- Building from source now requires Go 1.27 or newer.
 
 ## [1.3.1] - 2026-11-24
 

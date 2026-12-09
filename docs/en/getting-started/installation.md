@@ -12,7 +12,7 @@
 
 | Component         | Minimum version | Notes                                     |
 | :----------------- | :--------------- | :----------------------------------------- |
-| Go (source builds only) | 1.26            | Not needed if you download a release binary |
+| Go (source builds only) | 1.27            | Not needed if you download a release binary |
 | Moodle             | 4.1              | Hook API requires Moodle 4.3+              |
 | Operating system   | Linux, macOS, Windows | Prebuilt binaries: Linux and macOS on amd64/arm64, Windows on amd64 only |
 
@@ -209,9 +209,9 @@ gh attestation verify build82_linux_amd64 --repo oito2/mcp-build82
 
 ---
 
-## 🛠️ Option 2: Build From Source (Go 1.26+)
+## 🛠️ Option 2: Build From Source (Go 1.27+)
 
-Use this method if you intend to contribute to the project or want the latest unreleased code. It requires Go 1.26 or newer (the `go` directive in `go.mod`). The module path is `github.com/oito2/mcp-build82` and the entry point is `cmd/build82`.
+Use this method if you intend to contribute to the project or want the latest unreleased code. It requires Go 1.27 or newer (the `go` directive in `go.mod`). The module path is `github.com/oito2/mcp-build82` and the entry point is `cmd/build82`.
 
 ```bash
 go install github.com/oito2/mcp-build82/cmd/build82@latest

@@ -19,7 +19,7 @@ without prior discussion is likely to be asked to remove it.
 
 ## Development setup
 
-Requirements: a Go toolchain matching the version in [`go.mod`](go.mod) (Go 1.26+ — the project
+Requirements: a Go toolchain matching the version in [`go.mod`](go.mod) (Go 1.27+ — the project
 targets the latest stable release; the MCP SDK's `Server.Sessions()` uses range-over-func
 iterators, which require at least Go 1.23).
 
@@ -51,7 +51,7 @@ go run ./scripts/linkcheck
 
 All of them must be clean (the test suite runs once per extractor backend).
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs them on every push and pull request
-against `main` (on the newest Go 1.26.x patch) and will block merge otherwise. The `test` and
+against `main` (on the newest Go 1.27.x patch) and will block merge otherwise. The `test` and
 `quality` jobs live in the reusable workflow
 [`.github/workflows/checks.yml`](.github/workflows/checks.yml), which the release workflow calls on
 the tagged commit too, so a release runs exactly the CI checks (on GitHub they show as

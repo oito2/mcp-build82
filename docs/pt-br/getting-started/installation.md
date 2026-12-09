@@ -12,7 +12,7 @@ O **build82** é distribuído como um único binário estático — sem runtime,
 
 | Componente                        | Versão mínima          | Observação                              |
 | :--------------------------------- | :---------------------- | :--------------------------------------- |
-| Go (só para build do código-fonte) | 1.26                    | Desnecessário se você baixar um binário de release |
+| Go (só para build do código-fonte) | 1.27                    | Desnecessário se você baixar um binário de release |
 | Moodle                             | 4.1                     | Hook API requer Moodle 4.3+              |
 | Sistema operacional                | Linux, macOS, Windows   | Binários prontos: Linux e macOS em amd64/arm64, Windows somente em amd64 |
 
@@ -215,9 +215,9 @@ O `build82 self-update` faz a mesma verificação com o cosign automaticamente q
 
 ---
 
-## 🛠️ Opção 2: Compilar a Partir do Código-Fonte (Go 1.26+)
+## 🛠️ Opção 2: Compilar a Partir do Código-Fonte (Go 1.27+)
 
-Use este método se pretende contribuir com o projeto ou quer o código ainda não lançado em release. Requer Go 1.26 ou mais recente (a diretiva `go` do `go.mod`). O caminho do módulo é `github.com/oito2/mcp-build82` e o ponto de entrada é `cmd/build82`.
+Use este método se pretende contribuir com o projeto ou quer o código ainda não lançado em release. Requer Go 1.27 ou mais recente (a diretiva `go` do `go.mod`). O caminho do módulo é `github.com/oito2/mcp-build82` e o ponto de entrada é `cmd/build82`.
 
 ```bash
 go install github.com/oito2/mcp-build82/cmd/build82@latest

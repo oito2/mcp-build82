@@ -10,7 +10,7 @@
 
 [![CI](https://github.com/oito2/mcp-build82/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/mcp-build82/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/oito2/mcp-build82.svg)](https://pkg.go.dev/github.com/oito2/mcp-build82)
-[![Go Version](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Go Version](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Release](https://img.shields.io/github/v/release/oito2/mcp-build82?sort=semver)](https://github.com/oito2/mcp-build82/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 [![Code: AI-Assisted](https://img.shields.io/badge/Code-AI--Assisted-blueviolet)](#ai-usage-in-this-project)
@@ -66,7 +66,7 @@ with existing conventions, and keep the docs in sync as you work.
   generate a `.build82/tags` file for editor navigation.
 - Optional: `phpcs` with the Moodle coding standard (`composer global require moodlehq/moodle-cs`),
   for the `check_coding_style` tool.
-- Only to build from source: Go 1.26+.
+- Only to build from source: Go 1.27+.
 
 **Download a release binary** (no Go toolchain required). Every release ships a `checksums.txt` —
 verify it before trusting a downloaded binary. From v1.1.0 `checksums.txt` is also signed with
@@ -151,7 +151,7 @@ The binary isn't code-signed; `Unblock-File` above keeps SmartScreen from blocki
 
 </details>
 
-**Or build from source** (requires Go 1.26+):
+**Or build from source** (requires Go 1.27+):
 
 ```bash
 go install github.com/oito2/mcp-build82/cmd/build82@latest
