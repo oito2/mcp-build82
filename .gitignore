@@ -26,6 +26,9 @@ coverage.html
 # Local tooling: personal agent settings, AI agent rules and AI exclusion lists
 /.claude/
 /.codex/
+/.gemini/
+/GEMINI.md
+/.geminiignore
 /.luminavault.json
 /AGENTS.md
 /CLAUDE.md
