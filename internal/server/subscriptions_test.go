@@ -85,6 +85,26 @@ func collectUpdates(t *testing.T, s *mcp.Server, ch <-chan string) map[string]bo
 	}
 }
 
+// waitUnsubscribed announces `uri` through `s` until it no longer reaches `ch`, failing the test
+// after 10s. On the current protocol ClientSession.Unsubscribe returns once the client has
+// cancelled its listen, and the server drops the subscription only when it handles that
+// cancellation, so a notification sent right after Unsubscribe can still be delivered.
+func waitUnsubscribed(t *testing.T, s *mcp.Server, ch <-chan string, uri string) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		if err := s.ResourceUpdated(context.Background(), &mcp.ResourceUpdatedNotificationParams{URI: uri}); err != nil {
+			t.Fatalf("announce %s: %v", uri, err)
+		}
+		if !collectUpdates(t, s, ch)[uri] {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("%s still notified 10s after unsubscribing", uri)
+		}
+	}
+}
+
 // TestSubscriptions_AdvertisedAndValidated verifies that the server advertises resource
 // subscriptions, accepts every URI it serves (including a plugin whose files are not generated
 // yet) and refuses an unknown one.
@@ -175,6 +195,7 @@ func TestSubscriptions_ToolsNotifySubscribedResources(t *testing.T) {
 	if err := session.Unsubscribe(ctx, &mcp.UnsubscribeParams{URI: "moodle://plugin/local_demo/context"}); err != nil {
 		t.Fatal(err)
 	}
+	waitUnsubscribed(t, s, updates, "moodle://plugin/local_demo/context")
 	callTool(t, session, "generate_plugin_context", map[string]any{"plugin_path": "local_demo"})
 	if got := collectUpdates(t, s, updates); got["moodle://plugin/local_demo/context"] || !got["moodle://plugin/local_demo"] {
 		t.Errorf("after unsubscribe: expected only the still-subscribed resources, got %v", got)
