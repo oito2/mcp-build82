@@ -19,6 +19,7 @@ import (
 	"bufio"
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -63,11 +64,11 @@ func TestPromptMoodlePath_AcceptsValidRoot(t *testing.T) {
 // directory.
 func TestPromptMoodlePath_Moodle51RootReturnsPublic(t *testing.T) {
 	root := t.TempDir()
-	public := root + "/public"
+	public := filepath.Join(root, "public")
 	mustMkdir(t, public)
-	mustMkdir(t, public+"/lib")
+	mustMkdir(t, filepath.Join(public, "lib"))
 	for _, f := range []string{"public/version.php", "public/config.php", "config.php"} {
-		if err := os.WriteFile(root+"/"+f, nil, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(f)), nil, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
