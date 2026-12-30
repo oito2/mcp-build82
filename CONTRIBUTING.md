@@ -85,9 +85,9 @@ Windows; text files are checked out with LF line endings everywhere (see
 [`.gitattributes`](.gitattributes)).
 
 Some extractor, generator and server tests (the backend parity tests on real files, the tree-sitter
-end-to-end test and the benchmarks) read real Moodle installations named `mdle-401`, `mdle-405`,
-`mdle-500` and `mdle-uvv` under `/srv/workspace/localhost/html`; point `BUILD82_REAL_MOODLE_DIR` at
-the directory that holds yours. They skip themselves when an installation is absent, so CI runs
+end-to-end test and the benchmarks) read real Moodle installations named `mdle-401` (4.1), `mdle-uvv`
+(4.5) and `mdle-503` (5.3, code under `public/`) under `/srv/workspace/localhost/html`; point
+`BUILD82_REAL_MOODLE_DIR` at the directory that holds yours. They skip themselves when an installation is absent, so CI runs
 without them — run them locally before changing an extractor or bumping the tree-sitter module.
 
 ### Pinned tool versions

@@ -101,7 +101,7 @@ func realVersionPhpFixtures(t *testing.T, root string, limit int) []string {
 // TestReadVersionPhp_RealFileRegression runs the tree-sitter backend against real version.php
 // files from a real Moodle installation (not just the synthetic fixtures above).
 func TestReadVersionPhp_RealFileRegression(t *testing.T) {
-	paths := realVersionPhpFixtures(t, realMoodle("mdle-500"), 25)
+	paths := realVersionPhpFixtures(t, realMoodle("mdle-503"), 25)
 	if len(paths) == 0 {
 		t.Skip("no version.php files found")
 	}

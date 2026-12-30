@@ -28,7 +28,7 @@ MOODLE_FULLVERSION=2024100700
 
 | Key | Required | Description |
 | :--- | :---: | :--- |
-| `MOODLE_PATH` | Yes | Absolute path to the Moodle root. If missing or empty, the whole file is treated as absent. |
+| `MOODLE_PATH` | Yes | Absolute path to the Moodle root. If missing or empty, the whole file is treated as absent. On Moodle 5.1+, whose code lives in `public/`, a root without `version.php` whose `public/` has one resolves to `public/`. |
 | `MOODLE_VERSION` | No | Moodle version, e.g. `4.5`, taken from the start of `$release` in the Moodle root's `version.php`. Empty string when not detected. |
 | `MOODLE_FULLVERSION` | No | Numeric build number: the `$version` value of the Moodle root's `version.php`, e.g. `2024100700`. Empty string when not detected. |
 
@@ -47,7 +47,7 @@ Parsing rules when reading:
 
 | Variable | Used by | Type | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `BUILD82_MOODLE_PATH` | Server | string (absolute path) | unset | Moodle root. When set to a non-blank value (surrounding whitespace is trimmed), the configuration file is not read at all. `build82 install` writes it into each client entry's `env`. |
+| `BUILD82_MOODLE_PATH` | Server | string (absolute path) | unset | Moodle root (on Moodle 5.1+, the installation root resolves to its `public/` directory, as for `MOODLE_PATH`). When set to a non-blank value (surrounding whitespace is trimmed), the configuration file is not read at all. `build82 install` writes it into each client entry's `env`. |
 | `BUILD82_MOODLE_VERSION` | Server | string | empty | Moodle version. Read only when `BUILD82_MOODLE_PATH` is set. Whitespace trimmed. |
 | `BUILD82_MOODLE_FULLVERSION` | Server | string | empty | Numeric build number (the `$version` of `version.php`, e.g. `2024100700`). Read only when `BUILD82_MOODLE_PATH` is set. Whitespace trimmed. |
 | `BUILD82_EXTRACTOR_BACKEND` | Server | string | unset | Exactly `treesitter` selects the tree-sitter PHP extractor backend. Any other value, or unset, selects the regex backend. Case-sensitive; evaluated on every extraction call. See [Extractors](../architecture/extractors.md). |

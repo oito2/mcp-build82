@@ -308,15 +308,15 @@ func TestIsRoot(t *testing.T) {
 }
 
 // TestPluginTypeToDir_MatchesRealComponentsJSON verifies that every core plugin type a real Moodle
-// declares in lib/components.json is mapped to the same directory. The installation is read from
-// BUILD82_REAL_MOODLE_DIR (default /srv/workspace/localhost/html) and the test is skipped when it is
-// absent.
+// declares in lib/components.json is mapped to the same directory (the public/ prefix of Moodle 5.1+
+// removed). The installations are read from BUILD82_REAL_MOODLE_DIR (default
+// /srv/workspace/localhost/html), and each absent one is skipped.
 func TestPluginTypeToDir_MatchesRealComponentsJSON(t *testing.T) {
 	root := os.Getenv("BUILD82_REAL_MOODLE_DIR")
 	if root == "" {
 		root = "/srv/workspace/localhost/html"
 	}
-	for _, install := range []string{"mdle-401", "mdle-500"} {
+	for _, install := range []string{"mdle-401", "mdle-uvv", "mdle-503"} {
 		data, err := os.ReadFile(filepath.Join(root, install, "lib", "components.json"))
 		if err != nil {
 			t.Logf("%s: skipped (%v)", install, err)
@@ -329,9 +329,54 @@ func TestPluginTypeToDir_MatchesRealComponentsJSON(t *testing.T) {
 			t.Fatalf("%s: %v", install, err)
 		}
 		for typ, dir := range doc.PluginTypes {
+			// Moodle 5.1+ lists the directories relative to the installation root, under public/.
+			dir = strings.TrimPrefix(dir, "public/")
 			if got := PluginTypeToDir[typ]; got != dir {
 				t.Errorf("%s: PluginTypeToDir[%q] = %q, want %q", install, typ, got, dir)
 			}
 		}
+	}
+}
+
+// TestCodeRoot verifies that CodeRoot keeps a Moodle 4.x/5.0 root and a public/ directory as
+// given, resolves a Moodle 5.1+ installation root to its public/ directory, and leaves a path with
+// no version.php anywhere unchanged.
+func TestCodeRoot(t *testing.T) {
+	base := t.TempDir()
+	write := func(rel string) {
+		t.Helper()
+		p := filepath.Join(base, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("<?php\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("m405/version.php")
+	write("m405/public/version.php") // a plugin or folder named public inside a 4.x root is ignored
+	write("m503/config.php")
+	write("m503/public/version.php")
+	if err := os.MkdirAll(filepath.Join(base, "m503dir", "public", "version.php"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(base, "empty"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct{ name, in, want string }{
+		{"moodle 4.x root", "m405", "m405"},
+		{"moodle 5.1+ root", "m503", "m503/public"},
+		{"moodle 5.1+ public dir", "m503/public", "m503/public"},
+		{"public/version.php is a directory", "m503dir", "m503dir"},
+		{"no version.php", "empty", "empty"},
+		{"missing path", "missing", "missing"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in, want := filepath.Join(base, filepath.FromSlash(tc.in)), filepath.Join(base, filepath.FromSlash(tc.want))
+			if got := CodeRoot(in); got != want {
+				t.Errorf("CodeRoot(%s) = %s, want %s", tc.in, got, want)
+			}
+		})
 	}
 }

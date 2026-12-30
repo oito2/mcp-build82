@@ -18,6 +18,7 @@ package extractors
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -89,6 +90,89 @@ class foo extends
 	}
 	if len(c.Implements) != 2 || c.Implements[0] != "baz" || c.Implements[1] != "qux" {
 		t.Errorf("expected multi-line implements ['baz','qux'], got %+v", c.Implements)
+	}
+}
+
+// TestExtractClasses_DeclarationShapesMoodle5 verifies, for each backend, declaration shapes found
+// in Moodle 4.x and 5.x core: an implements list with one name per line and comments between the
+// names over more than eight lines, declarations indented inside an if/else, a namespace statement
+// on the opening-tag line, and a braced namespace block.
+func TestExtractClasses_DeclarationShapesMoodle5(t *testing.T) {
+	files := map[string]string{
+		"provider.php": `<?php
+namespace core_message\privacy;
+
+class provider implements
+    // The messaging subsystem contains data.
+    \core_privacy\local\metadata\provider,
+
+    // The messaging subsystem provides all the messages at user context.
+    \core_privacy\local\request\subsystem\provider,
+
+    // This plugin has some sitewide user preferences to export.
+    \core_privacy\local\request\user_preference_provider,
+
+    // This plugin is capable of determining which users have data within it.
+    \core_privacy\local\request\core_userlist_provider
+{
+}
+`,
+		"scope.php": `<?php
+namespace core\router\scope;
+
+if (interface_exists(\Other\ScopeEntityInterface::class)) {
+    interface scope_entity_interface extends \Other\ScopeEntityInterface {
+    }
+} else {
+    interface scope_entity_interface {
+    }
+}
+`,
+		"svg.php": "<?php namespace RedeyeVentures\\GeoPattern;\n\nclass SVG {\n}\n",
+		"braced.php": `<?php
+namespace core_course\test {
+    class mock_hooks {
+    }
+}
+`,
+	}
+	want := map[string][]string{
+		`\core_message\privacy\provider`: {
+			`\core_privacy\local\metadata\provider`, `\core_privacy\local\request\subsystem\provider`,
+			`\core_privacy\local\request\user_preference_provider`, `\core_privacy\local\request\core_userlist_provider`,
+		},
+		`\core\router\scope\scope_entity_interface`: nil,
+		`\RedeyeVentures\GeoPattern\SVG`:            nil,
+		`\core_course\test\mock_hooks`:              nil,
+	}
+
+	for _, backend := range extractorBackends {
+		t.Run(backendLabel(backend), func(t *testing.T) {
+			t.Setenv("BUILD82_EXTRACTOR_BACKEND", backend)
+			dir := t.TempDir()
+			mustMkdirAll(t, filepath.Join(dir, "classes"))
+			for name, content := range files {
+				mustWriteFile(t, filepath.Join(dir, "classes", name), content)
+			}
+
+			got := map[string][]string{}
+			for _, c := range ExtractClasses(filepath.Join(dir, "classes"), dir, "**/*.php").Classes {
+				got[c.FQN] = c.Implements
+			}
+			for fqn, impl := range want {
+				g, ok := got[fqn]
+				if !ok {
+					t.Errorf("class %s not found; got %v", fqn, got)
+					continue
+				}
+				if !slices.Equal(g, impl) {
+					t.Errorf("%s implements = %q, want %q", fqn, g, impl)
+				}
+			}
+			if len(got) != len(want) {
+				t.Errorf("got %d classes %v, want %d", len(got), got, len(want))
+			}
+		})
 	}
 }
 
@@ -229,41 +313,46 @@ func assertPhpClassParity(t *testing.T, fqn string, regex, ts PhpClass) {
 	}
 }
 
-// TestExtractClasses_TreesitterBackendParity_RealFiles compares both backends on Moodle core's
-// lib/classes tree: both must find the same set of classes (matched by FQN) and agree on each one.
-// The test is skipped when the tree is not available.
+// TestExtractClasses_TreesitterBackendParity_RealFiles compares both backends on the core
+// lib/classes tree of each available Moodle installation (realMoodleRoots, 4.x and 5.x): both must
+// find the same set of classes (matched by FQN) and agree on each one. Installations that are not
+// available are skipped.
 func TestExtractClasses_TreesitterBackendParity_RealFiles(t *testing.T) {
-	root := filepath.Join(realMoodle("mdle-500"), "lib", "classes")
-	if _, err := os.Stat(root); err != nil {
-		t.Skipf("real Moodle fixture tree not available: %v", err)
-	}
+	for _, name := range realMoodleRoots {
+		t.Run(name, func(t *testing.T) {
+			root := filepath.Join(realMoodle(name), "lib", "classes")
+			if _, err := os.Stat(root); err != nil {
+				t.Skipf("real Moodle fixture tree not available: %v", err)
+			}
 
-	t.Setenv("BUILD82_EXTRACTOR_BACKEND", "")
-	regexResult := ExtractClasses(root, root, "**/*.php")
-	t.Setenv("BUILD82_EXTRACTOR_BACKEND", "treesitter")
-	tsResult := ExtractClasses(root, root, "**/*.php")
+			t.Setenv("BUILD82_EXTRACTOR_BACKEND", "")
+			regexResult := ExtractClasses(root, root, "**/*.php")
+			t.Setenv("BUILD82_EXTRACTOR_BACKEND", "treesitter")
+			tsResult := ExtractClasses(root, root, "**/*.php")
 
-	regexByFQN := make(map[string]PhpClass, len(regexResult.Classes))
-	for _, c := range regexResult.Classes {
-		regexByFQN[c.FQN] = c
-	}
-	tsByFQN := make(map[string]PhpClass, len(tsResult.Classes))
-	for _, c := range tsResult.Classes {
-		tsByFQN[c.FQN] = c
-	}
+			regexByFQN := make(map[string]PhpClass, len(regexResult.Classes))
+			for _, c := range regexResult.Classes {
+				regexByFQN[c.FQN] = c
+			}
+			tsByFQN := make(map[string]PhpClass, len(tsResult.Classes))
+			for _, c := range tsResult.Classes {
+				tsByFQN[c.FQN] = c
+			}
 
-	for fqn, rc := range regexByFQN {
-		tc, ok := tsByFQN[fqn]
-		if !ok {
-			t.Errorf("class %q found by regex but not treesitter", fqn)
-			continue
-		}
-		assertPhpClassParity(t, fqn, rc, tc)
-	}
-	for fqn := range tsByFQN {
-		if _, ok := regexByFQN[fqn]; !ok {
-			t.Errorf("class %q found by treesitter but not regex", fqn)
-		}
+			for fqn, rc := range regexByFQN {
+				tc, ok := tsByFQN[fqn]
+				if !ok {
+					t.Errorf("class %q found by regex but not treesitter", fqn)
+					continue
+				}
+				assertPhpClassParity(t, fqn, rc, tc)
+			}
+			for fqn := range tsByFQN {
+				if _, ok := regexByFQN[fqn]; !ok {
+					t.Errorf("class %q found by treesitter but not regex", fqn)
+				}
+			}
+		})
 	}
 }
 

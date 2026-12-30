@@ -26,12 +26,13 @@ import (
 	"github.com/oito2/mcp-build82/internal/config"
 	"github.com/oito2/mcp-build82/internal/extractors"
 	"github.com/oito2/mcp-build82/internal/generators"
+	"github.com/oito2/mcp-build82/internal/moodletype"
 	"github.com/oito2/mcp-build82/internal/resources"
 )
 
 // InitInput is the input of the init_moodle_context tool.
 type InitInput struct {
-	MoodlePath string `json:"moodle_path" jsonschema:"Absolute path to the Moodle installation root directory"`
+	MoodlePath string `json:"moodle_path" jsonschema:"Absolute path to the Moodle installation root directory (for Moodle 5.1+, the root or its public/ directory)"`
 	Force      bool   `json:"force,omitempty" jsonschema:"Re-initialize even if configuration already exists"`
 	Format     Format `json:"format,omitempty" jsonschema:"'text' (default) for Markdown, 'json' for a structured response"`
 }
@@ -126,6 +127,8 @@ func handleInit(ctx context.Context, req *mcp.CallToolRequest, in InitInput) (*m
 	if err != nil {
 		return nil, InitOutput{}, toolError("❌ Invalid Moodle path: " + err.Error())
 	}
+	// The root of a Moodle 5.1+ installation selects its public/ directory, which holds the code.
+	moodlePath = moodletype.CodeRoot(moodlePath)
 	if reason, ok := validateMoodlePath(moodlePath); !ok {
 		return nil, InitOutput{}, toolError("❌ Invalid Moodle path: " + reason)
 	}

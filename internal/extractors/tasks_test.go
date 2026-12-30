@@ -22,7 +22,7 @@ import (
 )
 
 // realMoodleRoots lists the entries of realMoodleDir that are full Moodle installations, used by the parity tests that compare both backends on real files.
-var realMoodleRoots = []string{"mdle-401", "mdle-405", "mdle-500", "mdle-uvv"}
+var realMoodleRoots = []string{"mdle-401", "mdle-uvv", "mdle-503"}
 
 // tasksFixtureWellFormed is a tasks.php with two scheduled tasks.
 const tasksFixtureWellFormed = `<?php

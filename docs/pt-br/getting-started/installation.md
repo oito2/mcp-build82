@@ -13,7 +13,7 @@ O **build82** é distribuído como um único binário estático — sem runtime,
 | Componente                        | Versão mínima          | Observação                              |
 | :--------------------------------- | :---------------------- | :--------------------------------------- |
 | Go (só para build do código-fonte) | 1.27                    | Desnecessário se você baixar um binário de release |
-| Moodle                             | 4.1                     | Hook API requer Moodle 4.3+              |
+| Moodle                             | 4.1                     | Hook API requer Moodle 4.3+. No Moodle 5.1+ pode ser informada a raiz da instalação ou o diretório `public/` |
 | Sistema operacional                | Linux, macOS, Windows   | Binários prontos: Linux e macOS em amd64/arm64, Windows somente em amd64 |
 
 **Ferramentas opcionais** — o build82 funciona sem elas; o `doctor` informa se cada uma pode ser usada:

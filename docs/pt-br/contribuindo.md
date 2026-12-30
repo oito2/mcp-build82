@@ -88,8 +88,9 @@ Windows; os arquivos de texto são obtidos com fim de linha LF em todo sistema (
 
 Alguns testes de extractors, generators e do servidor (os testes de paridade entre backends em
 arquivos reais, o teste ponta a ponta do tree-sitter e os benchmarks) leem instalações reais do
-Moodle chamadas `mdle-401`, `mdle-405`, `mdle-500` e `mdle-uvv` em `/srv/workspace/localhost/html`;
-aponte `BUILD82_REAL_MOODLE_DIR` para o diretório que contém as suas. Eles se pulam quando uma
+Moodle chamadas `mdle-401` (4.1), `mdle-uvv` (4.5) e `mdle-503` (5.3, com o código em `public/`) em
+`/srv/workspace/localhost/html`; aponte `BUILD82_REAL_MOODLE_DIR` para o diretório que contém as
+suas. Eles se pulam quando uma
 instalação não existe, então o CI roda sem eles — rode-os localmente antes de mudar um extractor ou
 atualizar o módulo do tree-sitter.
 

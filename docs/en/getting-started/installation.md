@@ -13,7 +13,7 @@
 | Component         | Minimum version | Notes                                     |
 | :----------------- | :--------------- | :----------------------------------------- |
 | Go (source builds only) | 1.27            | Not needed if you download a release binary |
-| Moodle             | 4.1              | Hook API requires Moodle 4.3+              |
+| Moodle             | 4.1              | Hook API requires Moodle 4.3+. On Moodle 5.1+ the installation root or its `public/` directory can be given |
 | Operating system   | Linux, macOS, Windows | Prebuilt binaries: Linux and macOS on amd64/arm64, Windows on amd64 only |
 
 **Optional tools** — build82 works without them; `doctor` reports whether each one is usable:

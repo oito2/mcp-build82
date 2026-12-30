@@ -175,7 +175,7 @@ func TestParseRenamedClassesPhp_MissingFile(t *testing.T) {
 // TestExtractClasses_RealFileRegression runs the tree-sitter backend against every real *.php
 // file under a real Moodle installation's lib/classes/ tree (a large, real class-heavy corpus).
 func TestExtractClasses_RealFileRegression(t *testing.T) {
-	root := filepath.Join(realMoodle("mdle-500"), "lib", "classes")
+	root := filepath.Join(realMoodle("mdle-503"), "lib", "classes")
 	if _, err := os.Stat(root); err != nil {
 		t.Skipf("real Moodle fixture tree not available: %v", err)
 	}

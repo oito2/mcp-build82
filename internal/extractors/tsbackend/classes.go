@@ -152,7 +152,7 @@ func classExtends(decl *gotreesitter.Node, src []byte) string {
 }
 
 // classImplements returns the source text of each interface named in decl's implements clause,
-// or nil when there is none.
+// skipping comments between the names, or nil when there is none.
 func classImplements(decl *gotreesitter.Node, src []byte) []string {
 	clause := FirstChildOfType(decl, "class_interface_clause")
 	if clause == nil {
@@ -160,6 +160,9 @@ func classImplements(decl *gotreesitter.Node, src []byte) []string {
 	}
 	var implements []string
 	for _, c := range namedChildren(clause) {
+		if c.Type(phpLang) == "comment" {
+			continue
+		}
 		implements = append(implements, c.Text(src))
 	}
 	return implements

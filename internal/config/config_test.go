@@ -344,3 +344,43 @@ func TestExists_BlankEnvVarIsNotSet(t *testing.T) {
 		t.Errorf("Exists() = %v, %v; want false, nil", exists, err)
 	}
 }
+
+// TestLoadConfig_Moodle51RootResolvesToPublic verifies that a MOODLE_PATH pointing at the root of
+// a Moodle 5.1+ installation (code under public/) is loaded as its public/ directory, from both
+// the environment and the config file.
+func TestLoadConfig_Moodle51RootResolvesToPublic(t *testing.T) {
+	root := t.TempDir()
+	public := filepath.Join(root, "public")
+	if err := os.MkdirAll(public, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(public, "version.php"), []byte("<?php\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Run("env", func(t *testing.T) {
+		withHome(t)
+		t.Setenv("BUILD82_MOODLE_PATH", root)
+		cfg, err := Load()
+		if err != nil || cfg == nil {
+			t.Fatalf("Load() = %v, %v", cfg, err)
+		}
+		if cfg.MoodlePath != public {
+			t.Errorf("MoodlePath = %q, want %q", cfg.MoodlePath, public)
+		}
+	})
+	t.Run("file", func(t *testing.T) {
+		home := withHome(t)
+		clearEnv(t)
+		if err := os.WriteFile(filepath.Join(home, ".build82"), []byte("MOODLE_PATH="+root+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := Load()
+		if err != nil || cfg == nil {
+			t.Fatalf("Load() = %v, %v", cfg, err)
+		}
+		if cfg.MoodlePath != public {
+			t.Errorf("MoodlePath = %q, want %q", cfg.MoodlePath, public)
+		}
+	})
+}

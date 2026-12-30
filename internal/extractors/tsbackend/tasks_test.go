@@ -104,7 +104,7 @@ func TestParseTasksPhp_MissingFile(t *testing.T) {
 }
 
 // realMoodleRoots are the entries of realMoodleDir that are full Moodle installations.
-var realMoodleRoots = []string{"mdle-401", "mdle-405", "mdle-500", "mdle-uvv"}
+var realMoodleRoots = []string{"mdle-401", "mdle-uvv", "mdle-503"}
 
 // TestParseTasksPhp_RealFileRegression runs the tree-sitter backend against every real
 // db/tasks.php across all 4 real Moodle installations.

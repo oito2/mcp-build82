@@ -235,3 +235,23 @@ func UpgradeVersionLess(a, b string) bool {
 	vb, _ := strconv.ParseFloat(b, 64)
 	return va < vb
 }
+
+// CodeRoot returns the directory that holds the Moodle code of the installation at `path`. Moodle
+// 5.1 and later keep the code in a public/ subdirectory of the installation root, so when `path`
+// has no version.php and `path`/public has one, it returns `path`/public. Otherwise, as for Moodle
+// 4.x and 5.0 or a path that already points at public/, it returns `path` unchanged.
+func CodeRoot(path string) string {
+	if isRegularFile(filepath.Join(path, "version.php")) {
+		return path
+	}
+	if public := filepath.Join(path, "public"); isRegularFile(filepath.Join(public, "version.php")) {
+		return public
+	}
+	return path
+}
+
+// isRegularFile reports whether `path` exists and is a regular file (symbolic links followed).
+func isRegularFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}

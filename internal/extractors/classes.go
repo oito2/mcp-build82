@@ -33,22 +33,25 @@ type RenamedClass = phptypes.RenamedClass
 type ClassesExtraction = phptypes.ClassesExtraction
 
 // Patterns used by the regex class scanner and the hook definition reader: the declaration (any
-// abstract/final/readonly modifiers, the keyword and the name), a class declaration only (same
-// modifiers, the name captured), the namespace statement, the extends and implements clauses, and
-// one entry of a renamed-classes array.
+// indentation, any abstract/final/readonly modifiers, the keyword and the name), a class
+// declaration only (same modifiers, the name captured), the namespace statement (also after an
+// opening tag on the same line, or opening a braced namespace block), the extends
+// clause, the implements clause (the names and separators up to the first other character, such as
+// the opening brace, so a list split across lines is read whole), and one entry of a
+// renamed-classes array.
 var (
 	classDeclPattern  = regexp.MustCompile(`(?m)^(?:(?:abstract|final|readonly)\s+)*class\s+([a-zA-Z_][a-zA-Z0-9_]*)`)
-	kindPattern       = regexp.MustCompile(`(?m)^((?:(?:abstract|final|readonly)\s+)*)(class|interface|trait|enum)\s+([a-zA-Z_][a-zA-Z0-9_]*)`)
-	namespacePattern  = regexp.MustCompile(`(?m)^namespace\s+([a-zA-Z0-9_\\]+)\s*;`)
+	kindPattern       = regexp.MustCompile(`(?m)^[ \t]*((?:(?:abstract|final|readonly)\s+)*)(class|interface|trait|enum)\s+([a-zA-Z_][a-zA-Z0-9_]*)`)
+	namespacePattern  = regexp.MustCompile(`(?m)^(?:<\?php\s+)?namespace\s+([a-zA-Z0-9_\\]+)\s*[;{]`)
 	extendsPattern    = regexp.MustCompile(`\bextends\s+([a-zA-Z_\\][a-zA-Z0-9_\\]*)`)
-	implementsPattern = regexp.MustCompile(`(?m)\bimplements\s+([a-zA-Z_\\][a-zA-Z0-9_,\\\s]+?)(?:\{|$)`)
+	implementsPattern = regexp.MustCompile(`\bimplements\s+([a-zA-Z_\\][a-zA-Z0-9_,\\\s]*)`)
 
 	renamedClassEntryPattern = regexp.MustCompile(`'([a-zA-Z0-9_]+)'\s*=>\s*([^,\]]+)`)
 )
 
 // maxClassDeclContinuationLines is how many lines after a declaration line are joined to find
 // its extends/implements clauses when the opening brace is not on the declaration line.
-const maxClassDeclContinuationLines = 8
+const maxClassDeclContinuationLines = 40
 
 // heredocStartPattern matches, anchored at the start of its input, a heredoc/nowdoc opening marker
 // (<<<IDENT, <<<"IDENT" or <<<'IDENT') and the newline that ends the opening line, capturing the

@@ -56,29 +56,54 @@ func functionBodyBounds(content string) (start, end int, ok bool) {
 	return braceStart + 1, closing, true
 }
 
-// Patterns used to describe upgrade steps: an inline comment on the step's if line, an
-// xmldb_table reference, and any `//` comment.
+// Patterns used to describe upgrade steps: an inline comment on the step's if line (group 1 is
+// its `//` marker and text) and an xmldb_table reference.
 var (
-	stepInlineCommentPattern = regexp.MustCompile(`if\s*\([^)]+\)\s*\{?\s*//\s*(.+)`)
+	stepInlineCommentPattern = regexp.MustCompile(`if\s*\([^)]+\)\s*\{?\s*(//.*)`)
 	xmldbTableRefPattern     = regexp.MustCompile(`new\s+xmldb_table\s*\(\s*['"]([^'"]+)['"]`)
-	bareCommentPattern       = regexp.MustCompile(`//\s*(.+)`)
 )
 
-// extractDescription returns a short description of an upgrade step from `ifLineWindow` (the text
-// of its if line) and `stepBlock` (its body). It uses, in order, an inline comment on the if line,
-// the first `new xmldb_table('name')` reference as "xmldb_table: name", or the first `//` comment
-// in the block, and returns "" when none exists.
-func extractDescription(ifLineWindow, stepBlock string) string {
-	if m := stepInlineCommentPattern.FindStringSubmatch(ifLineWindow); m != nil {
-		return phpdoc.CommentSummary(m[1])
+// extractDescription returns a short description of an upgrade step from `ifLine` (the text of its
+// if line) and `block` (its body), each given with its copy from stripCommentsAndHeredocs
+// (`strippedIfLine`, `strippedBlock`, same offsets). It uses, in order, an inline `//` comment on
+// the if line, the first `new xmldb_table('name')` reference outside comments as
+// "xmldb_table: name", or the first `//` comment in the block, and returns "" when none exists. A
+// `//` counts as a comment only when stripCommentsAndHeredocs blanked it, so the `//` of a URL in a
+// string is not taken for one.
+func extractDescription(ifLine, strippedIfLine, block, strippedBlock string) string {
+	if m := stepInlineCommentPattern.FindStringSubmatchIndex(ifLine); m != nil && isBlanked(strippedIfLine, m[2]) {
+		return phpdoc.CommentSummary(lineCommentText(ifLine[m[2]:m[3]]))
 	}
-	if m := xmldbTableRefPattern.FindStringSubmatch(stepBlock); m != nil {
+	if m := xmldbTableRefPattern.FindStringSubmatch(strippedBlock); m != nil {
 		return "xmldb_table: " + m[1]
 	}
-	if m := bareCommentPattern.FindStringSubmatch(stepBlock); m != nil {
-		return phpdoc.CommentSummary(m[1])
+	for i := 0; ; {
+		j := strings.Index(block[i:], "//")
+		if j < 0 {
+			return ""
+		}
+		i += j
+		if isBlanked(strippedBlock, i) {
+			end := strings.IndexByte(block[i:], '\n')
+			if end < 0 {
+				end = len(block) - i
+			}
+			return phpdoc.CommentSummary(lineCommentText(block[i : i+end]))
+		}
+		i += 2
 	}
-	return ""
+}
+
+// isBlanked reports whether stripCommentsAndHeredocs replaced the byte at offset `i` of the
+// original text with filler, that is whether `stripped` holds a space there.
+func isBlanked(stripped string, i int) bool {
+	return i < len(stripped) && stripped[i] == ' '
+}
+
+// lineCommentText returns the text of the `//` comment `comment` without its marker and
+// surrounding whitespace.
+func lineCommentText(comment string) string {
+	return strings.TrimSpace(strings.TrimPrefix(comment, "//"))
 }
 
 // ParseUpgradePhp parses the version-gated steps of the xmldb_<component>_upgrade() function in the
@@ -110,14 +135,15 @@ func ParseUpgradePhp(filePath string) *UpgradeExtraction {
 		}
 		// The if line, from the `if` to the end of its line, read from the original text so an
 		// inline comment on it is kept.
-		lineEnd := strings.IndexByte(s[step.bodyStart:], '\n')
-		ifLineWindow := s[step.start:]
-		if lineEnd != -1 {
-			ifLineWindow = s[step.start : step.bodyStart+lineEnd]
+		lineEnd := len(s)
+		if n := strings.IndexByte(s[step.bodyStart:], '\n'); n != -1 {
+			lineEnd = step.bodyStart + n
 		}
+		blockStart, blockEnd := step.bodyStart-1, step.bodyEnd+1
 		steps = append(steps, UpgradeStep{
-			Version:     step.version,
-			Description: extractDescription(ifLineWindow, s[step.bodyStart-1:step.bodyEnd+1]),
+			Version: step.version,
+			Description: extractDescription(s[step.start:lineEnd], stripped[step.start:lineEnd],
+				s[blockStart:blockEnd], stripped[blockStart:blockEnd]),
 		})
 	}
 

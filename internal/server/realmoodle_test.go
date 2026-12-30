@@ -18,10 +18,12 @@ package server
 import (
 	"os"
 	"path/filepath"
+
+	"github.com/oito2/mcp-build82/internal/moodletype"
 )
 
 // defaultRealMoodleDir is the directory holding the local Moodle installations (mdle-401,
-// mdle-500, ...) read by the tests and benchmarks that use real core files.
+// mdle-503, ...) read by the tests and benchmarks that use real core files.
 const defaultRealMoodleDir = "/srv/workspace/localhost/html"
 
 // realMoodleDir returns the directory holding the local Moodle installations:
@@ -34,7 +36,8 @@ func realMoodleDir() string {
 	return defaultRealMoodleDir
 }
 
-// realMoodle returns the root of the local Moodle installation `name` (such as "mdle-500").
+// realMoodle returns the code root of the local Moodle installation `name` (such as "mdle-503"):
+// the installation directory, or its public/ directory for Moodle 5.1 and later.
 func realMoodle(name string) string {
-	return filepath.Join(realMoodleDir(), name)
+	return moodletype.CodeRoot(filepath.Join(realMoodleDir(), name))
 }

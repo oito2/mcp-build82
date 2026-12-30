@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/oito2/mcp-build82/internal/fsutil"
+	"github.com/oito2/mcp-build82/internal/moodletype"
 )
 
 // ConfigSource identifies where a resolved Config came from. It is informational only.
@@ -69,23 +70,26 @@ func Load() (*Config, error) {
 }
 
 // loadFromEnv builds a Config from the BUILD82_MOODLE_* environment variables, or returns nil when
-// BUILD82_MOODLE_PATH is empty. Values are trimmed of surrounding whitespace.
+// BUILD82_MOODLE_PATH is empty. Values are trimmed of surrounding whitespace, and the path is
+// resolved with moodletype.CodeRoot, so the root of a Moodle 5.1+ installation selects its public/
+// directory.
 func loadFromEnv() *Config {
 	path := strings.TrimSpace(os.Getenv("BUILD82_MOODLE_PATH"))
 	if path == "" {
 		return nil
 	}
 	return &Config{
-		MoodlePath:        path,
+		MoodlePath:        moodletype.CodeRoot(path),
 		MoodleVersion:     strings.TrimSpace(os.Getenv("BUILD82_MOODLE_VERSION")),
 		MoodleFullVersion: strings.TrimSpace(os.Getenv("BUILD82_MOODLE_FULLVERSION")),
 		Source:            SourceEnv,
 	}
 }
 
-// loadFromFile builds a Config from the KEY=VALUE lines of ~/.build82. It returns (nil, nil) when
-// the file is missing, unreadable or has no MOODLE_PATH; an unreadable file also prints a warning to
-// stderr. The error is non-nil only when the file's location cannot be resolved.
+// loadFromFile builds a Config from the KEY=VALUE lines of ~/.build82, resolving MOODLE_PATH with
+// moodletype.CodeRoot like loadFromEnv. It returns (nil, nil) when the file is missing, unreadable
+// or has no MOODLE_PATH; an unreadable file also prints a warning to stderr. The error is non-nil
+// only when the file's location cannot be resolved.
 func loadFromFile() (*Config, error) {
 	cfgPath, err := configPath()
 	if err != nil {
@@ -117,7 +121,7 @@ func loadFromFile() (*Config, error) {
 		return nil, nil
 	}
 	return &Config{
-		MoodlePath:        path,
+		MoodlePath:        moodletype.CodeRoot(path),
 		MoodleVersion:     parsed["MOODLE_VERSION"],
 		MoodleFullVersion: parsed["MOODLE_FULLVERSION"],
 		Source:            SourceFile,

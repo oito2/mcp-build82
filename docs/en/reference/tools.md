@@ -56,7 +56,7 @@ Initializes context for a Moodle installation: validates the path, detects the v
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|:---:|---------|-------------|
-| `moodle_path` | string | ✅ | — | Path to the Moodle root. A relative path is resolved against the server's working directory and stored as an absolute path |
+| `moodle_path` | string | ✅ | — | Path to the Moodle root. A relative path is resolved against the server's working directory and stored as an absolute path. On Moodle 5.1+, the installation root is resolved to its `public/` directory, which holds the code, and that directory is stored |
 | `force` | boolean | ❌ | `false` | Re-initialize even if a configuration is already resolvable |
 | `format` | `text`/`json` | ❌ | `text` | Output format |
 

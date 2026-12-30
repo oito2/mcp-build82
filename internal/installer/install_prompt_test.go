@@ -57,3 +57,37 @@ func TestPromptMoodlePath_AcceptsValidRoot(t *testing.T) {
 		}
 	})
 }
+
+// TestPromptMoodlePath_Moodle51RootReturnsPublic verifies that the root of a Moodle 5.1+
+// installation, typed at the prompt or used as the working directory, is returned as its public/
+// directory.
+func TestPromptMoodlePath_Moodle51RootReturnsPublic(t *testing.T) {
+	root := t.TempDir()
+	public := root + "/public"
+	mustMkdir(t, public)
+	mustMkdir(t, public+"/lib")
+	for _, f := range []string{"public/version.php", "public/config.php", "config.php"} {
+		if err := os.WriteFile(root+"/"+f, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("typed", func(t *testing.T) {
+		t.Chdir(t.TempDir())
+		in := bufio.NewReader(strings.NewReader(root + "\n"))
+		captureStdout(t, func() {
+			if path, err := promptMoodlePath(context.Background(), in); err != nil || path != public {
+				t.Errorf("got %q, %v; want %q", path, err, public)
+			}
+		})
+	})
+	t.Run("working directory", func(t *testing.T) {
+		t.Chdir(root)
+		in := bufio.NewReader(strings.NewReader("\n"))
+		captureStdout(t, func() {
+			if path, err := promptMoodlePath(context.Background(), in); err != nil || path != public {
+				t.Errorf("got %q, %v; want %q", path, err, public)
+			}
+		})
+	})
+}

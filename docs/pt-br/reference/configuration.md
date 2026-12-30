@@ -28,7 +28,7 @@ MOODLE_FULLVERSION=2024100700
 
 | Chave | Obrigatória | Descrição |
 | :--- | :---: | :--- |
-| `MOODLE_PATH` | Sim | Caminho absoluto da raiz do Moodle. Se ausente ou vazia, o arquivo inteiro é tratado como inexistente. |
+| `MOODLE_PATH` | Sim | Caminho absoluto da raiz do Moodle. Se ausente ou vazia, o arquivo inteiro é tratado como inexistente. No Moodle 5.1+, cujo código fica em `public/`, uma raiz sem `version.php` cujo `public/` tem um é resolvida para `public/`. |
 | `MOODLE_VERSION` | Não | Versão do Moodle, por exemplo `4.5`, extraída do início de `$release` no `version.php` da raiz do Moodle. String vazia quando não detectada. |
 | `MOODLE_FULLVERSION` | Não | Número de build numérico: o valor de `$version` no `version.php` da raiz do Moodle, por exemplo `2024100700`. String vazia quando não detectada. |
 
@@ -47,7 +47,7 @@ Regras de interpretação na leitura:
 
 | Variável | Usada por | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- | :--- |
-| `BUILD82_MOODLE_PATH` | Servidor | string (caminho absoluto) | não definida | Raiz do Moodle. Quando definida com valor não em branco (espaços das pontas removidos), o arquivo de configuração nem é lido. O `build82 install` a grava no `env` de cada entrada de cliente. |
+| `BUILD82_MOODLE_PATH` | Servidor | string (caminho absoluto) | não definida | Raiz do Moodle (no Moodle 5.1+, a raiz da instalação é resolvida para o diretório `public/`, como em `MOODLE_PATH`). Quando definida com valor não em branco (espaços das pontas removidos), o arquivo de configuração nem é lido. O `build82 install` a grava no `env` de cada entrada de cliente. |
 | `BUILD82_MOODLE_VERSION` | Servidor | string | vazia | Versão do Moodle. Lida somente quando `BUILD82_MOODLE_PATH` está definida. Espaços removidos. |
 | `BUILD82_MOODLE_FULLVERSION` | Servidor | string | vazia | Número de build numérico (o `$version` do `version.php`, por exemplo `2024100700`). Lida somente quando `BUILD82_MOODLE_PATH` está definida. Espaços removidos. |
 | `BUILD82_EXTRACTOR_BACKEND` | Servidor | string | não definida | Exatamente `treesitter` seleciona o backend de extração PHP baseado em tree-sitter. Qualquer outro valor, ou ausência, seleciona o backend regex. Diferencia maiúsculas de minúsculas; avaliada a cada chamada de extração. Veja [Extratores](../architecture/extractors.md). |

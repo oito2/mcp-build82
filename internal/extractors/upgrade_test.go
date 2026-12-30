@@ -81,6 +81,43 @@ func TestParseUpgradePhp(t *testing.T) {
 	}
 }
 
+// TestParseUpgradePhp_URLInStringIsNotAComment verifies, for each backend, that the `//` of a URL in
+// a string is not taken for a comment: the step is described by the real comment after it, and an
+// inline comment on the if line is still used.
+func TestParseUpgradePhp_URLInStringIsNotAComment(t *testing.T) {
+	src := `<?php
+function xmldb_filter_mathjaxloader_upgrade($oldversion) {
+    if ($oldversion < 2026092200) {
+        $originalurl = 'https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml.js';
+        if (get_config('filter_mathjaxloader', 'httpsurl') == $originalurl) {
+            // Set value of "httpsurl" to the latest MathJax cdn version.
+            set_config('httpsurl', 'https://cdn.example/x.js', 'filter_mathjaxloader');
+        }
+        upgrade_plugin_savepoint(true, 2026092200, 'filter', 'mathjaxloader');
+    }
+    if ($oldversion < 2026092300) { // Fix the default URL.
+        upgrade_plugin_savepoint(true, 2026092300, 'filter', 'mathjaxloader');
+    }
+    return true;
+}
+`
+	want := []UpgradeStep{
+		{Version: "2026092200", Description: `Set value of "httpsurl" to the latest MathJax cdn version.`},
+		{Version: "2026092300", Description: "Fix the default URL."},
+	}
+	for _, backend := range extractorBackends {
+		t.Run(backendLabel(backend), func(t *testing.T) {
+			t.Setenv("BUILD82_EXTRACTOR_BACKEND", backend)
+			path := filepath.Join(t.TempDir(), "upgrade.php")
+			mustWriteFile(t, path, src)
+			result := ParseUpgradePhp(path)
+			if result == nil || !slices.Equal(result.Steps, want) {
+				t.Errorf("steps = %+v, want %+v", result, want)
+			}
+		})
+	}
+}
+
 // TestParseUpgradePhp_MissingFile verifies that a missing file yields nil.
 func TestParseUpgradePhp_MissingFile(t *testing.T) {
 	if ParseUpgradePhp("/nonexistent/db/upgrade.php") != nil {

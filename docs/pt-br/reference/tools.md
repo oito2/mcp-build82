@@ -56,7 +56,7 @@ Inicializa o contexto de uma instalação Moodle: valida o caminho, detecta a ve
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|:---:|---------|-------------|
-| `moodle_path` | string | ✅ | — | Caminho para a raiz do Moodle. Um caminho relativo é resolvido a partir do diretório de trabalho do servidor e armazenado como caminho absoluto |
+| `moodle_path` | string | ✅ | — | Caminho para a raiz do Moodle. Um caminho relativo é resolvido a partir do diretório de trabalho do servidor e armazenado como caminho absoluto. No Moodle 5.1+, a raiz da instalação é resolvida para o diretório `public/`, que contém o código, e é esse diretório que fica armazenado |
 | `force` | boolean | ❌ | `false` | Reinicializa mesmo que já exista uma configuração resolvível |
 | `format` | `text`/`json` | ❌ | `text` | Formato de saída |
 

@@ -35,6 +35,7 @@ import (
 	"github.com/oito2/mcp-build82/internal/binpath"
 	"github.com/oito2/mcp-build82/internal/extractors"
 	"github.com/oito2/mcp-build82/internal/fsutil"
+	"github.com/oito2/mcp-build82/internal/moodletype"
 	"github.com/oito2/mcp-build82/internal/prompt"
 )
 
@@ -995,19 +996,20 @@ func printWarnings(warnings []string) {
 
 // promptMoodlePath asks for the Moodle root, offering the working directory when it is one, and
 // repeats until the answer is a valid Moodle root. An empty answer selects the working directory.
+// The root of a Moodle 5.1+ installation is resolved to its public/ directory (moodletype.CodeRoot).
 // It returns the absolute path, or an error when the input ends before a valid root is given or
 // `ctx` ends while waiting for an answer (wrapping prompt.ErrInterrupted).
 func promptMoodlePath(ctx context.Context, in *bufio.Reader) (string, error) {
 	cwd, _ := os.Getwd()
-	if extractors.IsMoodleRoot(cwd) {
-		fmt.Printf("Detected a Moodle installation at %s. Correct? [Y/n] ", cwd)
+	if root := moodletype.CodeRoot(cwd); extractors.IsMoodleRoot(root) {
+		fmt.Printf("Detected a Moodle installation at %s. Correct? [Y/n] ", root)
 		answer, _, err := prompt.ReadLine(ctx, in)
 		if err != nil {
 			fmt.Println()
 			return "", err
 		}
 		if !strings.EqualFold(strings.TrimSpace(answer), "n") {
-			return cwd, nil
+			return root, nil
 		}
 	}
 	for {
@@ -1025,8 +1027,8 @@ func promptMoodlePath(ctx context.Context, in *bufio.Reader) (string, error) {
 			answer = cwd
 		}
 		abs, err := filepath.Abs(answer)
-		if err == nil && extractors.IsMoodleRoot(abs) {
-			return abs, nil
+		if err == nil && extractors.IsMoodleRoot(moodletype.CodeRoot(abs)) {
+			return moodletype.CodeRoot(abs), nil
 		}
 		if eof {
 			return "", fmt.Errorf("%q is not a Moodle root and stdin is closed", answer)

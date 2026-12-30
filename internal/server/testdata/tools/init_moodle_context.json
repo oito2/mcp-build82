@@ -23,7 +23,7 @@
         "type": "string"
       },
       "moodle_path": {
-        "description": "Absolute path to the Moodle installation root directory",
+        "description": "Absolute path to the Moodle installation root directory (for Moodle 5.1+, the root or its public/ directory)",
         "type": "string"
       }
     },

@@ -151,7 +151,7 @@ func TestDetectPlugin_TreesitterBackendParity(t *testing.T) {
 // TestDetectPlugin_TreesitterBackendParity_RealPlugins verifies that both backends agree on real
 // plugins from the available Moodle installations.
 func TestDetectPlugin_TreesitterBackendParity_RealPlugins(t *testing.T) {
-	root := filepath.Join(realMoodle("mdle-500"), "mod")
+	root := filepath.Join(realMoodle("mdle-503"), "mod")
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		t.Skipf("real Moodle fixture tree not available: %v", err)
@@ -224,7 +224,7 @@ func TestInferTypeFromPath_LongestTypeDirectoryWins(t *testing.T) {
 // the type inferred from each plugin's path is the prefix of the component its version.php
 // declares. It is skipped when the installation is absent.
 func TestDetectPlugin_TypeMatchesComponentOnRealInstall(t *testing.T) {
-	root := realMoodle("mdle-500")
+	root := realMoodle("mdle-503")
 	if _, err := os.Stat(filepath.Join(root, "version.php")); err != nil {
 		t.Skipf("real Moodle install not available: %v", err)
 	}

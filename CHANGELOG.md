@@ -7,14 +7,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Moodle 5.1+ installation roots are accepted. These versions keep the code in `public/`; when the
+  given path has no `version.php` but its `public/` has one, `init_moodle_context`, the saved
+  configuration, `BUILD82_MOODLE_PATH` and `build82 install` use `public/`. Moodle 4.x and 5.0
+  paths, and paths that already point at `public/`, are unchanged.
+
 ### Changed
 
-- gotreesitter 0.58.0 for the optional tree-sitter backend; its results are unchanged on the
+- gotreesitter 0.59.0 for the optional tree-sitter backend; its results are unchanged on the
   real Moodle installations used for the parity tests.
-- MCP Go SDK 1.9.0. Numbers in tool results keep their full precision, and protocol errors use
+- MCP Go SDK 1.9.1. Numbers in tool results keep their full precision, and protocol errors use
   the JSON-RPC error codes the MCP specification defines.
 - Building from source now requires Go 1.27 or newer.
 - Releases are signed with cosign v3.1.6.
+
+### Fixed
+
+- The classes index (default backend) lists every interface of an `implements` list written one
+  name per line, with comments between the names or longer than eight lines (common in Moodle
+  privacy providers and the Moodle 5.x router classes); only the first interfaces were listed.
+- The classes index (default backend) finds class, interface, trait and enum declarations that are
+  indented, such as those declared inside an `if`, and reads the namespace of files that declare
+  it on the `<?php` line or as a braced `namespace … { }` block.
+- The tree-sitter backend no longer lists comments as interfaces when an `implements` list has
+  comments between the names.
+- Upgrade step descriptions (default backend) are no longer taken from the `//` of a URL inside a
+  string, such as `'https://…'`; the step's real comment is used.
 
 ## [1.3.1] - 2026-11-24
 

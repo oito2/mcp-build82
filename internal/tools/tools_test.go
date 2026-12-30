@@ -873,6 +873,30 @@ func TestHandleInit_RelativePathIsStoredAbsolute(t *testing.T) {
 	}
 }
 
+// TestHandleInit_Moodle51RootStoresPublicDir verifies that init_moodle_context accepts the root of
+// a Moodle 5.1+ installation, whose code lives in public/, and stores and reports public/.
+func TestHandleInit_Moodle51RootStoresPublicDir(t *testing.T) {
+	freshCache(t)
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("BUILD82_MOODLE_PATH", "")
+	root := filepath.Join(t.TempDir(), "moodle")
+	public := minimalMoodleRoot(t, root, "public")
+	mustWriteFile(t, filepath.Join(root, "config.php"), "<?php\n")
+
+	_, out, err := handleInit(context.Background(), nil, InitInput{MoodlePath: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.MoodlePath != public {
+		t.Errorf("reported path = %q, want %q", out.MoodlePath, public)
+	}
+	if cfg := mustReadFile(t, filepath.Join(home, ".build82")); !strings.Contains(cfg, "MOODLE_PATH="+public+"\n") {
+		t.Errorf("config file does not hold %s:\n%s", public, cfg)
+	}
+}
+
 // TestHandleInit_ForceWithEnvConfigWarnsItStillWins verifies that re-initializing while
 // BUILD82_MOODLE_PATH is set says the environment keeps taking precedence over the saved file.
 func TestHandleInit_ForceWithEnvConfigWarnsItStillWins(t *testing.T) {
